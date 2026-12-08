@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.mrlinwang/mysql-readonly-mcp",
+  "name": "io.github.MrLinWang/mysql-readonly-mcp",
   "title": "MySQL Readonly MCP",
   "description": "Read-only MySQL MCP server for querying data and inspecting schemas.",
   "repository": {

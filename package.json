@@ -2,7 +2,7 @@
   "name": "mysql-readonly-mcp-mrlinwang",
   "version": "1.0.0",
   "description": "Read-only MySQL MCP server for querying data and inspecting schemas.",
-  "mcpName": "io.github.mrlinwang/mysql-readonly-mcp",
+  "mcpName": "io.github.MrLinWang/mysql-readonly-mcp",
   "type": "module",
   "main": "src/index.js",
   "bin": {
