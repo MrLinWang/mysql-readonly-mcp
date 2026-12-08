@@ -10,13 +10,46 @@
   "version": "1.0.0",
   "packages": [
     {
-      "registryType": "npm",
-      "registryBaseUrl": "https://registry.npmjs.org",
-      "identifier": "mysql-readonly-mcp-mrlinwang",
+      "registryType": "oci",
+      "registryBaseUrl": "https://ghcr.io",
+      "identifier": "ghcr.io/mrlinwang/mysql-readonly-mcp:1.0.0",
       "version": "1.0.0",
+      "runtimeHint": "docker",
       "transport": {
         "type": "stdio"
       },
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--env",
+          "value": "MYSQL_PORT",
+          "isRepeated": true
+        },
+        {
+          "type": "named",
+          "name": "--env",
+          "value": "MYSQL_DATABASE",
+          "isRepeated": true
+        },
+        {
+          "type": "named",
+          "name": "--env",
+          "value": "MYSQL_SSL",
+          "isRepeated": true
+        },
+        {
+          "type": "named",
+          "name": "--env",
+          "value": "MYSQL_QUERY_TIMEOUT_MS",
+          "isRepeated": true
+        },
+        {
+          "type": "named",
+          "name": "--env",
+          "value": "MYSQL_MAX_ROWS",
+          "isRepeated": true
+        }
+      ],
       "environmentVariables": [
         {
           "name": "MYSQL_HOST",

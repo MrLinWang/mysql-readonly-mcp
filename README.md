@@ -1,19 +1,23 @@
 # MySQL Readonly MCP
 
-通过 MCP 查询 MySQL 数据、列出数据库和表，并查看字段和索引。服务通过 `stdio` 在本机运行。需要 Node.js 20 或更新版本，以及从运行服务的机器访问 MySQL 的权限。
+通过 MCP 查询 MySQL 数据、列出数据库和表，并查看字段和索引。服务通过 `stdio` 运行，需要从运行服务的环境访问 MySQL。
 
 ## 在 Magpie 中添加
 
-在「库 → MCP 服务器 → 发现」中搜索 **MySQL Readonly MCP**，选择发布者 **MrLinWang** 的条目。填写主机名、用户名和密码，其余选项按需填写。
+启动 Docker 后，在「库 → MCP 服务器 → 发现」中搜索 `mysql-readonly-mcp`，选择发布者 **MrLinWang** 的 **MySQL Readonly MCP** 条目。填写主机名、用户名和密码。其他环境变量可在服务器设置中添加。
 
-其他支持 `stdio` 的 MCP 客户端可使用下面的服务器配置。
+如果 MySQL 运行在 Docker Desktop 的宿主机上，将 `MYSQL_HOST` 设为 `host.docker.internal`。其他支持 `stdio` 的 MCP 客户端也可使用镜像。
 
 ```json
 {
   "mcpServers": {
     "mysql-readonly": {
-      "command": "npx",
-      "args": ["-y", "mysql-readonly-mcp-mrlinwang"],
+      "command": "docker",
+      "args": [
+        "run", "--rm", "-i",
+        "-e", "MYSQL_HOST", "-e", "MYSQL_USER", "-e", "MYSQL_PASSWORD",
+        "ghcr.io/mrlinwang/mysql-readonly-mcp:1.0.0"
+      ],
       "env": {
         "MYSQL_HOST": "db.example.com",
         "MYSQL_USER": "readonly",
@@ -23,6 +27,8 @@
   }
 }
 ```
+
+也可以用 Node.js 20 或更新版本运行源码。在本仓库执行 `npm ci`，将 MCP 客户端的命令设为 `node`，参数设为 `src/index.js` 的绝对路径。
 
 | 环境变量 | 用途 | 默认值 |
 | --- | --- | --- |
@@ -52,3 +58,7 @@
 npm ci
 npm test
 ```
+
+## 发布
+
+同步更新包版本、服务器版本、`server.json` 的镜像标签及本文的镜像引用。推送对应的 `v<版本>` 标签后，**Publish MySQL Readonly MCP** 工作流会构建并上传容器镜像。首次上传后，将 GitHub Packages 中的镜像设为公开，再从 `main` 手动运行该工作流完成官方 MCP Registry 登记。
