@@ -11,7 +11,6 @@
   "packages": [
     {
       "registryType": "oci",
-      "registryBaseUrl": "https://ghcr.io",
       "identifier": "ghcr.io/mrlinwang/mysql-readonly-mcp:1.0.0",
       "version": "1.0.0",
       "runtimeHint": "docker",
