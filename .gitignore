@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+.npmrc
+*.tgz
+
+# 本地数据库的实测表结构与查询笔记
+/skills/query-spec2006-db/

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.mrlinwang/mysql-readonly-mcp",
+  "title": "MySQL Readonly MCP",
+  "description": "Read-only MySQL MCP server for querying data and inspecting schemas.",
+  "repository": {
+    "url": "https://github.com/MrLinWang/mysql-readonly-mcp",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "mysql-readonly-mcp-mrlinwang",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "MYSQL_HOST",
+          "description": "MySQL server hostname or IP address.",
+          "isRequired": true
+        },
+        {
+          "name": "MYSQL_USER",
+          "description": "MySQL account with read-only privileges.",
+          "isRequired": true
+        },
+        {
+          "name": "MYSQL_PASSWORD",
+          "description": "Password for the MySQL account.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "MYSQL_PORT",
+          "description": "MySQL server port.",
+          "default": "3306",
+          "format": "number"
+        },
+        {
+          "name": "MYSQL_DATABASE",
+          "description": "Optional default database for unqualified table names."
+        },
+        {
+          "name": "MYSQL_SSL",
+          "description": "Set to true to enable TLS.",
+          "default": "false",
+          "format": "boolean"
+        },
+        {
+          "name": "MYSQL_QUERY_TIMEOUT_MS",
+          "description": "Query timeout in milliseconds.",
+          "default": "30000",
+          "format": "number"
+        },
+        {
+          "name": "MYSQL_MAX_ROWS",
+          "description": "Default maximum rows returned by query, capped at 1000.",
+          "default": "200",
+          "format": "number"
+        }
+      ]
+    }
+  ]
+}
