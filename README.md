@@ -72,6 +72,16 @@
 
 使用仅对所需数据库具备读取权限的 MySQL 专用账号。服务会校验 SQL，并将数据库会话设为只读。
 
+## 查询技能
+
+`mysql-readonly-query` 指导 Agent 查看当前 MySQL 库的表结构、生成只读 SQL 并解释结果。为同一个 Agent 配置 MySQL Readonly MCP 后即可使用。 [查看技能](skills/mysql-readonly-query/SKILL.md)
+
+在 Magpie 的「库 → 技能」中，从 GitHub 添加 `MrLinWang/mysql-readonly-mcp`，选择 `mysql-readonly-query`。也可以在项目目录运行以下命令安装。
+
+```sh
+npx skills add MrLinWang/mysql-readonly-mcp --skill mysql-readonly-query
+```
+
 ## 本地开发
 
 ```sh
