@@ -4,9 +4,29 @@
 
 ## 在 Magpie 中添加
 
-启动 Docker 后，在「库 → MCP 服务器 → 发现」中搜索 `mysql-readonly-mcp`，选择发布者 **MrLinWang** 的 **MySQL Readonly MCP** 条目。填写主机名、用户名和密码。其他环境变量可在服务器设置中添加。
+准备好 Node.js 20 或更新版本，并确保 `npx` 在 PATH 中。在「库 → MCP 服务器 → 发现」中搜索 `mysql-readonly-mcp`，选择发布者 **MrLinWang** 的 **MySQL Readonly MCP** 条目。填写主机名、用户名和密码。其他环境变量可在服务器设置中添加。
 
-如果 MySQL 运行在 Docker Desktop 的宿主机上，将 `MYSQL_HOST` 设为 `host.docker.internal`。其他支持 `stdio` 的 MCP 客户端也可使用镜像。
+其他支持 `stdio` 的 MCP 客户端可使用以下 npm 配置。
+
+```json
+{
+  "mcpServers": {
+    "mysql-readonly": {
+      "command": "npx",
+      "args": ["-y", "mysql-readonly-mcp-mrlinwang@1.0.1"],
+      "env": {
+        "MYSQL_HOST": "db.example.com",
+        "MYSQL_USER": "readonly",
+        "MYSQL_PASSWORD": "your-password"
+      }
+    }
+  }
+}
+```
+
+## 使用 Docker 镜像
+
+如果 MySQL 运行在 Docker Desktop 的宿主机上，将 `MYSQL_HOST` 设为 `host.docker.internal`。
 
 ```json
 {
@@ -16,7 +36,7 @@
       "args": [
         "run", "--rm", "-i",
         "-e", "MYSQL_HOST", "-e", "MYSQL_USER", "-e", "MYSQL_PASSWORD",
-        "ghcr.io/mrlinwang/mysql-readonly-mcp:1.0.0"
+        "ghcr.io/mrlinwang/mysql-readonly-mcp:1.0.1"
       ],
       "env": {
         "MYSQL_HOST": "db.example.com",
@@ -28,7 +48,7 @@
 }
 ```
 
-也可以用 Node.js 20 或更新版本运行源码。在本仓库执行 `npm ci`，将 MCP 客户端的命令设为 `node`，参数设为 `src/index.js` 的绝对路径。
+## 配置
 
 | 环境变量 | 用途 | 默认值 |
 | --- | --- | --- |
@@ -61,4 +81,4 @@ npm test
 
 ## 发布
 
-同步更新包版本、服务器版本、`server.json` 的镜像标签及本文的镜像引用。推送对应的 `v<版本>` 标签后，**Publish MySQL Readonly MCP** 工作流会构建并上传容器镜像。确认镜像可以公开拉取后，从 `main` 手动运行该工作流完成官方 MCP Registry 登记。
+同步更新 npm 包、MCP 服务器、`server.json` 和本文中的版本引用。运行 `npm publish --access public` 发布 npm 包。推送对应的 `v<版本>` 标签后，**Publish MySQL Readonly MCP** 工作流会构建并上传容器镜像。两个包都能公开下载后，从 `main` 手动运行该工作流完成官方 MCP Registry 登记。

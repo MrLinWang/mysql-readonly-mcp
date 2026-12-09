@@ -35,11 +35,12 @@ jobs:
 
           const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
           const manifest = JSON.parse(readFileSync('server.json', 'utf8'));
+          const oci = manifest.packages.find(({ registryType }) => registryType === 'oci');
           const image = `ghcr.io/${process.env.GITHUB_REPOSITORY.toLowerCase()}:${pkg.version}`;
           assert.equal(process.env.GITHUB_REF_NAME, `v${pkg.version}`);
           assert.equal(manifest.name, pkg.mcpName);
           assert.equal(manifest.version, pkg.version);
-          assert.equal(manifest.packages[0].identifier, image);
+          assert.equal(oci.identifier, image);
           appendFileSync(process.env.GITHUB_OUTPUT, `image=${image}\n`);
           NODE
       - uses: docker/login-action@v4
@@ -73,7 +74,7 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: npm ci
-      - name: Test the public image over MCP stdio
+      - name: Test the public packages over MCP stdio
         run: |
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
@@ -81,22 +82,30 @@ jobs:
           import { Client } from '@modelcontextprotocol/sdk/client/index.js';
           import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
+          const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
           const manifest = JSON.parse(readFileSync('server.json', 'utf8'));
-          const client = new Client({ name: 'release-smoke-test', version: '1.0.0' });
-          const transport = new StdioClientTransport({
-            command: 'docker',
-            args: ['run', '--rm', '-i', manifest.packages[0].identifier],
-            stderr: 'inherit'
-          });
-          try {
-            await client.connect(transport, { timeout: 120_000 });
-            assert.equal(client.getServerVersion().version, manifest.version);
-            const { tools } = await client.listTools();
-            assert.deepEqual(tools.map(({ name }) => name).sort(), [
-              'describe_table', 'list_databases', 'list_tables', 'query'
-            ]);
-          } finally {
-            await client.close();
+          const npm = manifest.packages.find(({ registryType }) => registryType === 'npm');
+          const oci = manifest.packages.find(({ registryType }) => registryType === 'oci');
+          assert.equal(npm.identifier, pkg.name);
+          assert.equal(npm.version, manifest.version);
+
+          const launches = [
+            { command: 'npx', args: ['-y', '--ignore-scripts', `${npm.identifier}@${npm.version}`] },
+            { command: 'docker', args: ['run', '--rm', '-i', oci.identifier] }
+          ];
+          for (const { command, args } of launches) {
+            const client = new Client({ name: 'release-smoke-test', version: '1.0.0' });
+            const transport = new StdioClientTransport({ command, args, stderr: 'inherit' });
+            try {
+              await client.connect(transport, { timeout: 120_000 });
+              assert.equal(client.getServerVersion().version, manifest.version);
+              const { tools } = await client.listTools();
+              assert.deepEqual(tools.map(({ name }) => name).sort(), [
+                'describe_table', 'list_databases', 'list_tables', 'query'
+              ]);
+            } finally {
+              await client.close();
+            }
           }
           NODE
       - name: Install the MCP publisher

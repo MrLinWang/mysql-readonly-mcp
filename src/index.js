@@ -23,7 +23,7 @@ function fail(err) {
   };
 }
 
-const server = new McpServer({ name: 'mysql-readonly', version: '1.0.0' });
+const server = new McpServer({ name: 'mysql-readonly', version: '1.0.1' });
 
 server.registerTool(
   'query',
