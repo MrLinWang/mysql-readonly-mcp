@@ -78,7 +78,9 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
-          import { readFileSync } from 'node:fs';
+          import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+          import { tmpdir } from 'node:os';
+          import { join } from 'node:path';
           import { Client } from '@modelcontextprotocol/sdk/client/index.js';
           import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
@@ -89,23 +91,30 @@ jobs:
           assert.equal(npm.identifier, pkg.name);
           assert.equal(npm.version, manifest.version);
 
-          const launches = [
-            { command: 'npx', args: ['-y', '--ignore-scripts', `${npm.identifier}@${npm.version}`] },
-            { command: 'docker', args: ['run', '--rm', '-i', oci.identifier] }
-          ];
-          for (const { command, args } of launches) {
-            const client = new Client({ name: 'release-smoke-test', version: '1.0.0' });
-            const transport = new StdioClientTransport({ command, args, stderr: 'inherit' });
-            try {
-              await client.connect(transport, { timeout: 120_000 });
-              assert.equal(client.getServerVersion().version, manifest.version);
-              const { tools } = await client.listTools();
-              assert.deepEqual(tools.map(({ name }) => name).sort(), [
-                'describe_table', 'list_databases', 'list_tables', 'query'
-              ]);
-            } finally {
-              await client.close();
+          // Keep npm exec from resolving the checkout as the published package.
+          const cwd = mkdtempSync(join(tmpdir(), 'mysql-readonly-mcp-'));
+          try {
+            const launches = [
+              { command: 'npx', args: ['-y', '--ignore-scripts', `${npm.identifier}@${npm.version}`] },
+              { command: 'docker', args: ['run', '--rm', '-i', oci.identifier] }
+            ];
+            for (const { command, args } of launches) {
+              console.log(`Testing ${command} ${args.join(' ')}`);
+              const client = new Client({ name: 'release-smoke-test', version: '1.0.0' });
+              const transport = new StdioClientTransport({ command, args, cwd, stderr: 'inherit' });
+              try {
+                await client.connect(transport, { timeout: 120_000 });
+                assert.equal(client.getServerVersion().version, manifest.version);
+                const { tools } = await client.listTools();
+                assert.deepEqual(tools.map(({ name }) => name).sort(), [
+                  'describe_table', 'list_databases', 'list_tables', 'query'
+                ]);
+              } finally {
+                await client.close();
+              }
             }
+          } finally {
+            rmSync(cwd, { recursive: true, force: true });
           }
           NODE
       - name: Install the MCP publisher
