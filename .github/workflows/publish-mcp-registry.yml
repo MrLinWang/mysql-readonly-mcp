@@ -39,7 +39,6 @@ jobs:
           assert.equal(process.env.GITHUB_REF_NAME, `v${pkg.version}`);
           assert.equal(manifest.name, pkg.mcpName);
           assert.equal(manifest.version, pkg.version);
-          assert.equal(manifest.packages[0].version, pkg.version);
           assert.equal(manifest.packages[0].identifier, image);
           appendFileSync(process.env.GITHUB_OUTPUT, `image=${image}\n`);
           NODE

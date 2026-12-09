@@ -61,4 +61,4 @@ npm test
 
 ## 发布
 
-同步更新包版本、服务器版本、`server.json` 的镜像标签及本文的镜像引用。推送对应的 `v<版本>` 标签后，**Publish MySQL Readonly MCP** 工作流会构建并上传容器镜像。首次上传后，将 GitHub Packages 中的镜像设为公开，再从 `main` 手动运行该工作流完成官方 MCP Registry 登记。
+同步更新包版本、服务器版本、`server.json` 的镜像标签及本文的镜像引用。推送对应的 `v<版本>` 标签后，**Publish MySQL Readonly MCP** 工作流会构建并上传容器镜像。确认镜像可以公开拉取后，从 `main` 手动运行该工作流完成官方 MCP Registry 登记。
